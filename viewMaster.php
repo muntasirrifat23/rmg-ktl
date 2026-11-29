@@ -1208,6 +1208,7 @@ include 'config.php'; ?>
                                     <th>LineNo</th>
                                     <th>Buyer</th>
                                     <th>Style</th>
+                                    <th>Product Type</th>
                                     <th style="display:none;">Defect Code</th>
                                     <th>Defect Name</th>
                                     <th>Total</th>
@@ -1218,6 +1219,7 @@ include 'config.php'; ?>
                             </tbody>
                             <tfoot>
                                 <tr style="color:red;">
+                                    <th id=""></th>
                                     <th id=""></th>
                                     <th id=""></th>
                                     <th id=""></th>
@@ -1302,6 +1304,7 @@ include 'config.php'; ?>
                                     <th>Sono</th>
                                     <th>Buyer</th>
                                     <th>Style</th>
+                                    <th>Product Type</th>
                                     <th>Color</th>
                                     <th>Checked</th>
                                     <th>Ok</th>
@@ -1327,6 +1330,7 @@ include 'config.php'; ?>
                                     <th>Sono</th>
                                     <th>Buyer</th>
                                     <th>Style</th>
+                                    <th>Product Type</th>
                                     <th>Color</th>
                                     <th class="w3-deep-orange">Size</th>
                                     <th>Checked</th>

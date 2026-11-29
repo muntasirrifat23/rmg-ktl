@@ -321,13 +321,14 @@ if (($_POST["opid"]) == 12) {
     COALESCE(AB.BUYER, CD.BUYER, '') AS BUYER,
     COALESCE(AB.STYLE, CD.STYLE, '') AS STYLE,
     COALESCE(AB.COLOR, CD.COLOR, '') AS COLOR,
+    COALESCE(AB.P_PRO_TYPE, CD.P_PRO_TYPE, '') AS P_PRO_TYPE,
     COALESCE(AB.CHECKED, 0) AS CHECKED,
     COALESCE(AB.OK, 0) AS OK,
     CONCAT(COALESCE(AB.DEFECT, 0), '(', COALESCE(CD.DCOUNT, 0), ')') AS DEFECT,
     COALESCE(AB.REJECT, 0) AS REJECT
 FROM 
     (SELECT 
-        BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, 
+        BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, COALESCE(P_PRO_TYPE, '-') AS P_PRO_TYPE,
         IFNULL(SUM(QTY), 0) AS CHECKED,
         IFNULL(SUM(CASE WHEN TYPE = 'FIT' THEN QTY END), 0) AS OK,  
         IFNULL(SUM(CASE WHEN TYPE = 'DEF' THEN QTY END), 0) AS DEFECT,
@@ -336,22 +337,23 @@ FROM
      WHERE DATE_FORMAT(STR_TO_DATE(BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y')
      AND LINENO = '$pLine'
      AND TYPE <> 'ADJ'
-     GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COLOR) AS AB
+     GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, COALESCE(P_PRO_TYPE, '-')) AS AB
 LEFT JOIN 
     (SELECT 
-        o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, 
+        o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, COALESCE(o.P_PRO_TYPE, '-') AS P_PRO_TYPE,
         IFNULL(SUM(r.DFQTY), 0) AS DCOUNT
      FROM `rejectdetails` AS r  
      INNER JOIN `outputdetails` AS o ON r.OUTID = o.TID AND o.TYPE <> 'FIT' AND o.TYPE <> 'ADJ'
      WHERE DATE_FORMAT(STR_TO_DATE(o.BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y')
      AND o.LINENO = '$pLine'
-     GROUP BY o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR) AS CD 
+     GROUP BY o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, COALESCE(o.P_PRO_TYPE, '-')) AS CD
 ON AB.BUDAT = CD.BUDAT 
 AND AB.LINENO = CD.LINENO 
 AND AB.SONO = CD.SONO 
 AND AB.BUYER = CD.BUYER
 AND AB.STYLE = CD.STYLE 
 AND AB.COLOR = CD.COLOR
+AND AB.P_PRO_TYPE = CD.P_PRO_TYPE
 
 UNION
 
@@ -362,6 +364,7 @@ SELECT
     '' AS BUYER,
     '' AS STYLE,
     '' AS COLOR,
+    '' AS P_PRO_TYPE,
     0 AS CHECKED,
     0 AS OK,
     '0(0)' AS DEFECT,
@@ -383,6 +386,7 @@ WHERE NOT EXISTS (
             $data[$i]["BUYER"]   = $rowCD["BUYER"];
             $data[$i]["STYLE"]   = $rowCD["STYLE"];
             $data[$i]["COLOR"]   = $rowCD["COLOR"];
+            $data[$i]["P_PRO_TYPE"] = $rowCD["P_PRO_TYPE"];
             $data[$i]["CHECKED"] = $rowCD["CHECKED"];
             $data[$i]["OK"]      = $rowCD["OK"];
             $data[$i]["DEFECT"]  = $rowCD["DEFECT"];
@@ -399,6 +403,7 @@ WHERE NOT EXISTS (
             <td class="SONO"> <?php echo ($dat["SONO"]) ?></td>
             <td class="BUYER"><?php echo ($dat["BUYER"]) ?></td>
             <td class="STYLE"><?php echo ($dat["STYLE"]) ?></td>
+            <td class="STYLE"><?php echo ($dat["P_PRO_TYPE"]) ?></td>
             <td class="STYLE"><?php echo ($dat["COLOR"]) ?></td>
             <td class="STYLE"><?php echo ($dat["CHECKED"]) ?></td>
             <td class="STYLE"><?php echo ($dat["OK"])  ?></td>
@@ -433,6 +438,7 @@ if (($_POST["opid"]) == 13) {
     COALESCE(AB.BUYER, CD.BUYER, '') AS BUYER,
     COALESCE(AB.STYLE, CD.STYLE, '') AS STYLE,
     COALESCE(AB.COLOR, CD.COLOR, '') AS COLOR,
+    COALESCE(AB.P_PRO_TYPE, CD.P_PRO_TYPE, '') AS P_PRO_TYPE,
     COALESCE(AB.SIZE, CD.SIZE, '') AS SIZE,
     COALESCE(AB.CHECKED, 0) AS CHECKED,
     COALESCE(AB.OK, 0) AS OK,
@@ -440,7 +446,7 @@ if (($_POST["opid"]) == 13) {
     COALESCE(AB.REJECT, 0) AS REJECT
 FROM 
     (SELECT 
-        BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, SIZE,
+        BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, COALESCE(P_PRO_TYPE, '-') AS P_PRO_TYPE, SIZE,
         IFNULL(SUM(QTY), 0) AS CHECKED,
         IFNULL(SUM(CASE WHEN TYPE = 'FIT' THEN QTY END), 0) AS OK,  
         IFNULL(SUM(CASE WHEN TYPE = 'DEF' THEN QTY END), 0) AS DEFECT,
@@ -449,22 +455,23 @@ FROM
      WHERE DATE_FORMAT(STR_TO_DATE(BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y')
      AND LINENO = '$pLine'
      AND TYPE <> 'ADJ'
-     GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, SIZE) AS AB
+     GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, COALESCE(P_PRO_TYPE, '-'), SIZE) AS AB
 LEFT JOIN 
     (SELECT 
-        o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, o.SIZE,
+        o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, COALESCE(o.P_PRO_TYPE, '-') AS P_PRO_TYPE, o.SIZE,
         IFNULL(SUM(r.DFQTY), 0) AS DCOUNT
      FROM `rejectdetails` AS r  
      INNER JOIN `outputdetails` AS o ON r.OUTID = o.TID AND o.TYPE <> 'FIT' AND o.TYPE <> 'ADJ'
      WHERE DATE_FORMAT(STR_TO_DATE(o.BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y')
      AND o.LINENO = '$pLine'
-     GROUP BY o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, o.SIZE) AS CD 
+     GROUP BY o.BUDAT, o.LINENO, o.SONO, o.BUYER, o.STYLE, o.COLOR, COALESCE(o.P_PRO_TYPE, '-'), o.SIZE) AS CD
 ON AB.BUDAT = CD.BUDAT 
 AND AB.LINENO = CD.LINENO 
 AND AB.SONO = CD.SONO 
 AND AB.BUYER = CD.BUYER
 AND AB.STYLE = CD.STYLE 
 AND AB.COLOR = CD.COLOR
+AND AB.P_PRO_TYPE = CD.P_PRO_TYPE
 AND AB.SIZE = CD.SIZE
 
 UNION
@@ -476,6 +483,7 @@ SELECT
     '' AS BUYER,
     '' AS STYLE,
     '' AS COLOR,
+    '' AS P_PRO_TYPE,
     '' AS SIZE,
     0 AS CHECKED,
     0 AS OK,
@@ -498,6 +506,7 @@ WHERE NOT EXISTS (
             $data[$i]["BUYER"]   = $rowAB["BUYER"];
             $data[$i]["STYLE"]   = $rowAB["STYLE"];
             $data[$i]["COLOR"]   = $rowAB["COLOR"];
+            $data[$i]["P_PRO_TYPE"] = $rowAB["P_PRO_TYPE"];
             $data[$i]["SIZE"]    = $rowAB["SIZE"];
             $data[$i]["CHECKED"] = $rowAB["CHECKED"];
             $data[$i]["OK"]      = $rowAB["OK"];
@@ -515,6 +524,7 @@ WHERE NOT EXISTS (
             <td class="SONO"> <?php echo ($dat["SONO"]) ?></td>
             <td class="BUYER"><?php echo ($dat["BUYER"]) ?></td>
             <td class="STYLE"><?php echo ($dat["STYLE"]) ?></td>
+            <td class="STYLE"><?php echo ($dat["P_PRO_TYPE"]) ?></td>
             <td class="STYLE"><?php echo ($dat["COLOR"]) ?></td>
             <td class="STYLE w3-deep-orange"><?php echo ($dat["SIZE"]) ?></td>
             <td class="STYLE"><?php echo ($dat["CHECKED"]) ?></td>

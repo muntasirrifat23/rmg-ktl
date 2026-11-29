@@ -279,20 +279,21 @@ if (($_POST["opid"]) == 31) {
    }
 
    //get group by DHU CODE
-   $query31A = "SELECT T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.ID , T.NAME , T.TOTAL FROM
-                     (SELECT T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.ID , T.NAME , SUM(T.DFQTY) AS TOTAL FROM
-                     (SELECT T.BUDAT , T.LINENO , T.SONO , T.BUYER , T.STYLE, r.ID , r.NAME , r.DFQTY FROM rejectdetails AS r 
+   $query31A = "SELECT T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.P_PRO_TYPE, T.ID , T.NAME , T.TOTAL FROM
+                     (SELECT T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.P_PRO_TYPE, T.ID , T.NAME , SUM(T.DFQTY) AS TOTAL FROM
+                     (SELECT T.BUDAT , T.LINENO , T.SONO , T.BUYER , T.STYLE, T.P_PRO_TYPE, r.ID , r.NAME , r.DFQTY FROM rejectdetails AS r
                      INNER JOIN 
-                     (SELECT TID , BUDAT , LINENO , SONO , BUYER , STYLE FROM outputdetails
+                     (SELECT TID , BUDAT , LINENO , SONO , BUYER , STYLE, COALESCE(P_PRO_TYPE, '-') AS P_PRO_TYPE FROM outputdetails
                      WHERE DATE_FORMAT(STR_TO_DATE(BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y') AND TYPE <> 'FIT' AND 
                      LINENO IN ('$pLine')) T 
-                     ON T.TID = r.OUTID) T GROUP BY T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.ID , T.NAME ) T 
+                     ON T.TID = r.OUTID) T GROUP BY T.BUDAT , T.LINENO ,  T.BUYER , T.STYLE, T.P_PRO_TYPE, T.ID , T.NAME ) T
                      ORDER BY T.TOTAL DESC";
    $result31A = mysqli_query($db, $query31A);
    if (mysqli_num_rows($result31A) > 0) {
       while ($row31A = mysqli_fetch_array($result31A)) {
          $dataa[$j]["BUYER"]    =  $row31A["BUYER"];
          $dataa[$j]["STYLE"]    =  $row31A["STYLE"];
+         $dataa[$j]["P_PRO_TYPE"] = $row31A["P_PRO_TYPE"];
          $dataa[$j]["LINENO"]   =  $row31A["LINENO"];
          $dataa[$j]["BUDAT"]    =  $row31A["BUDAT"];
          $dataa[$j]["ID"]       =  $row31A["ID"];
@@ -303,20 +304,23 @@ if (($_POST["opid"]) == 31) {
    } //end - get group by DHU CODE
 
    //get group By Total QTy
-   $query31C = "SELECT T.LINENO, T.BUYER, T.STYLE, T.BUDAT, (T.TOTAL * 100) / AB_SUM.CHECKED AS RESULT
-            FROM (SELECT T.BUDAT, T.LINENO, T.BUYER, T.STYLE, T.ID, T.NAME, SUM(T.DFQTY) AS TOTAL
-                FROM (SELECT T.BUDAT, T.LINENO, T.SONO, T.BUYER, T.STYLE, r.ID, r.NAME, r.DFQTY
-                    FROM rejectdetails AS r INNER JOIN (SELECT TID, BUDAT, LINENO, SONO, BUYER, STYLE 
+   $query31C = "SELECT T.LINENO, T.BUYER, T.STYLE, T.P_PRO_TYPE, T.BUDAT, (T.TOTAL * 100) / AB_SUM.CHECKED AS RESULT
+            FROM (SELECT T.BUDAT, T.LINENO, T.BUYER, T.STYLE, T.P_PRO_TYPE, T.ID, T.NAME, SUM(T.DFQTY) AS TOTAL
+                FROM (SELECT T.BUDAT, T.LINENO, T.SONO, T.BUYER, T.STYLE, T.P_PRO_TYPE, r.ID, r.NAME, r.DFQTY
+                    FROM rejectdetails AS r INNER JOIN (SELECT TID, BUDAT, LINENO, SONO, BUYER, STYLE, COALESCE(P_PRO_TYPE, '-') AS P_PRO_TYPE
                         FROM outputdetails WHERE DATE_FORMAT(STR_TO_DATE(BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y') 
                         AND TYPE <> 'FIT' AND LINENO IN ('$pLine')) T ON T.TID = r.OUTID) T 
-                GROUP BY T.BUDAT, T.LINENO, T.BUYER, T.STYLE, T.ID, T.NAME) T
-            CROSS JOIN (SELECT SUM(AB.CHECKED) AS CHECKED, SUM(AB.OK) AS OK
-                FROM (SELECT BUDAT, LINENO, SONO, BUYER, STYLE, COLOR, 
+                GROUP BY T.BUDAT, T.LINENO, T.BUYER, T.STYLE, T.P_PRO_TYPE, T.ID, T.NAME) T
+            INNER JOIN (SELECT P_PRO_TYPE, SUM(AB.CHECKED) AS CHECKED, SUM(AB.OK) AS OK
+                FROM (SELECT BUDAT, LINENO, SONO, BUYER, STYLE, COALESCE(P_PRO_TYPE, '-') AS P_PRO_TYPE, COLOR,
                         IFNULL(SUM(QTY), 0) AS CHECKED,IFNULL(SUM(CASE WHEN TYPE = 'FIT' THEN QTY END), 0) AS OK 
-                    FROM `outputdetails` GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COLOR
+                    FROM `outputdetails` GROUP BY BUDAT, LINENO, SONO, BUYER, STYLE, COALESCE(P_PRO_TYPE, '-'), COLOR
                     HAVING 
                         DATE_FORMAT(STR_TO_DATE(BUDAT,'%d-%m-%Y'),'%d/%m/%Y') = DATE_FORMAT('$pDate','%d/%m/%Y') 
-                        AND LINENO = '$pLine') AS AB) AB_SUM ORDER BY RESULT DESC";
+                        AND LINENO = '$pLine') AS AB
+                GROUP BY P_PRO_TYPE) AB_SUM
+            ON T.P_PRO_TYPE = AB_SUM.P_PRO_TYPE
+            ORDER BY RESULT DESC";
 
 // Execute the query to calculate RESULT
 $result31C = mysqli_query($db, $query31C);
@@ -324,16 +328,16 @@ if (mysqli_num_rows($result31C) > 0) {
     // Fetch all the rows from the result
     $results = [];
     while ($row31C = mysqli_fetch_array($result31C)) {
-        $results[$row31C["LINENO"]][$row31C["BUYER"]][$row31C["STYLE"]][$row31C["BUDAT"]][] = $row31C["RESULT"];
+        $results[$row31C["LINENO"]][$row31C["BUYER"]][$row31C["STYLE"]][$row31C["P_PRO_TYPE"]][$row31C["BUDAT"]][] = $row31C["RESULT"];
         
     }
 
     // Loop through the existing $dataa array and map the calculated RESULT
     foreach ($dataa as $k => $v) {
         // Check if LINENO, BUYER, STYLE, and BUDAT exist in the results array
-        if (isset($results[$v["LINENO"]][$v["BUYER"]][$v["STYLE"]][$v["BUDAT"]])) {
+        if (isset($results[$v["LINENO"]][$v["BUYER"]][$v["STYLE"]][$v["P_PRO_TYPE"]][$v["BUDAT"]])) {
             // Fetch the next result for this row
-            $resultForThisRow = array_shift($results[$v["LINENO"]][$v["BUYER"]][$v["STYLE"]][$v["BUDAT"]]);
+            $resultForThisRow = array_shift($results[$v["LINENO"]][$v["BUYER"]][$v["STYLE"]][$v["P_PRO_TYPE"]][$v["BUDAT"]]);
             
             // Set the PDHU value with the current result for this row
             $dataa[$k]["PDHU"] = $resultForThisRow;
@@ -354,6 +358,7 @@ if (mysqli_num_rows($result31C) > 0) {
          <td class="LINENO"><?php echo ($datee["LINENO"]) ?></td>
          <td class="BUYER"><?php echo ($datee["BUYER"])  ?></td>
          <td class="STYLE"><?php echo ($datee["STYLE"])  ?></td>
+         <td class="STYLE"><?php echo ($datee["P_PRO_TYPE"])  ?></td>
          <td class="STYLE" style="display:none;"><?php echo ($datee["ID"])  ?></td>
          <td class="STYLE"><?php echo ($datee["NAME"])  ?></td>
          <td class="STYLE"><?php echo ($datee["TOTAL"])  ?></td>
