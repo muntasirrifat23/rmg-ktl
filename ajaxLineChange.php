@@ -118,6 +118,21 @@ function getEffectivePPro($db, $targetSO = '', $sourceSO = '', $mtid = '', $buye
     return '';
 }
 
+function line_change_order_type($table, $type)
+{
+    if (strtoupper(trim((string)$type)) !== 'FIT') {
+        return '';
+    }
+
+    if ($table === 'tpfn') {
+        return 'ZP02';
+    }
+    if ($table === 'tppk') {
+        return 'ZP03';
+    }
+    return '';
+}
+
 // ensure qty_change_history has a SIZE column to store the size at time of change
 if (!column_exists($db, 'qty_change_history', 'SIZE')) {
     // best-effort: add a nullable SIZE column
@@ -1283,7 +1298,7 @@ if (intval($_POST["opid"]) === 21) {
         (BUDAT,LNNUM,SONUM,BUYER,STYLE,COLOR,P_PRO_TYPE,SIZEF,PDQTY,USRID,TYPEF,REFID,sysdt,ORDER_TYPE,REV_ORDER_TYPE)
         VALUES
         ('{$BUDATOLD}','{$OLIN}','{$OSNO}','{$OBUY}','{$OSTY}','{$OCLR}',
-         '{$pproEsc}','{$OSZE}',-{$mqty},'{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','ZA02','ZA02')";
+         '{$pproEsc}','{$OSZE}',-{$mqty},'{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tpfn', $OTYP) . "','" . line_change_order_type('tpfn', $OTYP) . "')";
         $db->query($sql);
 
         // TARGET INSERT
@@ -1291,7 +1306,7 @@ if (intval($_POST["opid"]) === 21) {
         (BUDAT,LNNUM,SONUM,BUYER,STYLE,COLOR,P_PRO_TYPE,SIZEF,PDQTY,USRID,TYPEF,REFID,sysdt,ORDER_TYPE,REV_ORDER_TYPE)
         VALUES
         ('{$BUDATOLD}','{$mlineno}','{$mmSO}','{$TOBY}','{$TOSY}','{$mmColor}',
-         '{$pproEsc}','{$msize}',{$mqty},'{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','ZA02','ZA02')";
+         '{$pproEsc}','{$msize}',{$mqty},'{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tpfn', $OTYP) . "','" . line_change_order_type('tpfn', $OTYP) . "')";
 
         if ($db->query($sqlTO)) {
             // Insert into qty_change_history for source and target
@@ -1471,8 +1486,8 @@ if (($_POST["opid"]) == 24) {
                 $db->real_escape_string($OUID ?? $uid),
                 $TYPE,
                 $sysdt,
-                'ZA03',
-                'ZA03'
+                line_change_order_type('tppk', $TYPE),
+                line_change_order_type('tppk', $TYPE)
             );
             //source date pick up 
             $BUDATOLD = '';
@@ -1709,7 +1724,7 @@ if (($_POST["opid"]) == 26) {
             $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                          VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
             $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
             $result = $db->query($sql);
             if ($result === TRUE) {
@@ -1717,7 +1732,7 @@ if (($_POST["opid"]) == 26) {
                 $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                          VALUES ('{$BUDAT}','{$OFLR}','{$mmSO}','{$TOBY}',
-                         '{$TOSY}','{$mmColor}','{$pproEsc}','{$msize}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                         '{$TOSY}','{$mmColor}','{$pproEsc}','{$msize}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
                 $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
                 $resultTO = $db->query($sqlTO);
                 if ($resultTO === TRUE) {
@@ -1918,7 +1933,7 @@ if (($_POST["opid"]) == 25) {
             $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                          VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
             $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
             $result = $db->query($sql);
             if ($result === TRUE) {
@@ -1926,7 +1941,7 @@ if (($_POST["opid"]) == 25) {
                 $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                          VALUES ('{$BUDAT}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$mmColor}','{$pproEsc}','{$OSZE}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                         '{$OSTY}','{$mmColor}','{$pproEsc}','{$OSZE}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
                 $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
                 $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
                 $resultTO = $db->query($sqlTO);
@@ -2136,7 +2151,7 @@ if (($_POST["opid"]) == 23) {
             $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                          VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
             $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
             $result = $db->query($sql);
 
@@ -2145,7 +2160,7 @@ if (($_POST["opid"]) == 23) {
                 $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                              `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                              VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                             '{$OSTY}','{$OCLR}','{$pproEsc}','{$msize}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                             '{$OSTY}','{$OCLR}','{$pproEsc}','{$msize}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
                 $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
                 $resultTO = $db->query($sqlTO);
                 if ($resultTO === TRUE) {
@@ -2357,8 +2372,8 @@ if (isset($_POST['opid']) && intval($_POST['opid']) === 22) {
                     $TYPE,
                     $mtid,
                     $sysdt,
-                    'ZA02',
-                    'ZA02'
+                    line_change_order_type('tpfn', $TYPE),
+                    line_change_order_type('tpfn', $TYPE)
                 );
                 break;
             case 'tppk':
@@ -2379,8 +2394,8 @@ if (isset($_POST['opid']) && intval($_POST['opid']) === 22) {
                     $TYPE,          // TYPEF
                     $mtid,          // REFID
                     $sysdt,         // SYSDT (correct case)
-                    'ZA03',         // ORDER_TYPE
-                    'ZA03',         // REV_ORDER_TYPE
+                    line_change_order_type('tppk', $TYPE), // ORDER_TYPE
+                    line_change_order_type('tppk', $TYPE), // REV_ORDER_TYPE
                     $LINENO         // LINENO (additional required column)
                 );
                 break;
@@ -2469,8 +2484,8 @@ if (isset($_POST['opid']) && intval($_POST['opid']) === 22) {
                         $TYPE,
                         $mtid,
                         $sysdt,
-                        'ZA02',
-                        'ZA02'
+                        line_change_order_type('tpfn', $TYPE),
+                        line_change_order_type('tpfn', $TYPE)
                     );
                     if (!$db->query($sqlDownstream)) {
                         throw new Exception('Cascade insert to tpfn failed: ' . $db->error);
@@ -2688,7 +2703,7 @@ if (($_POST["opid"]) == 27) {
             $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                          VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
             $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
             $result = $db->query($sql);
             if ($result === TRUE) {
@@ -2696,7 +2711,7 @@ if (($_POST["opid"]) == 27) {
                 $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                              `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                              VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                             '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                             '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$mqty}','{$OUID}','{$TYPE}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
                 $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
                 $resultTO = $db->query($sqlTO);
                 if ($resultTO === TRUE) {
@@ -2780,7 +2795,7 @@ if (($_POST["opid"]) == 51) {
     $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                          `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                          VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                         '{$OSTY}','{$OCLR}','{$pproEsc}','{$OSZE}','{$OQTY}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
     $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
     $result = $db->query($sql);
     if ($result === TRUE) {
@@ -2788,7 +2803,7 @@ if (($_POST["opid"]) == 51) {
         $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                 `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                 VALUES ('{$BUDATOLD}','{$mlineno}','{$mmSO}','{$TOBY}',
-                '{$TOSY}','{$mmColor}','{$pproEsc}','{$msize}','{$absQty}','{$OUID}','{$OTYP}','0','{$SBUDDAT}','ZA03','ZA03')";
+                '{$TOSY}','{$mmColor}','{$pproEsc}','{$msize}','{$absQty}','{$OUID}','{$OTYP}','0','{$SBUDDAT}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
         $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
         $resultTO = $db->query($sqlTO);
         if ($resultTO === TRUE) {
@@ -2856,7 +2871,7 @@ if (($_POST["opid"]) == 52) {
         $sql = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
               `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
               VALUES ('{$BUDATOLD}', '{$OFLR}', '{$OSNO}', '{$OBUY}',
-              '{$OSTY}', '{$OCLR}', '{$pproEsc}', '{$OSZE}', '{$OQTY}', '{$OUID}', '{$TYPE}', '{$mtid}', 'ZA03','ZA03')";
+              '{$OSTY}', '{$OCLR}', '{$pproEsc}', '{$OSZE}', '{$OQTY}', '{$OUID}', '{$TYPE}', '{$mtid}', '" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
         $sql = remove_ppro_from_insert($db, 'tppk', $sql, $pproEsc);
         $result = $db->query($sql);
 
@@ -2865,7 +2880,7 @@ if (($_POST["opid"]) == 52) {
             $sqlTO = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                           `STYLE`, `COLOR`, `P_PRO_TYPE`, `SIZEF`, `PDQTY`, `USRID`, `TYPEF`, `REFID`, `ORDER_TYPE`, `REV_ORDER_TYPE`) 
                           VALUES ('{$BUDAT}', '{$mfloor}', '{$OSNO}', '{$OBUY}',
-                          '{$OSTY}', '{$OCLR}', '{$pproEsc}', '{$OSZE}', '{$mqty}', '{$OUID}', '{$TYPE}', '{$mtid}', 'ZA03','ZA03')";
+                          '{$OSTY}', '{$OCLR}', '{$pproEsc}', '{$OSZE}', '{$mqty}', '{$OUID}', '{$TYPE}', '{$mtid}', '" . line_change_order_type('tppk', $TYPE) . "','" . line_change_order_type('tppk', $TYPE) . "')";
             $sqlTO = remove_ppro_from_insert($db, 'tppk', $sqlTO, $pproEsc);
             $resultTO = $db->query($sqlTO);
             if ($resultTO === TRUE) {
@@ -3057,13 +3072,13 @@ if (($_POST["opid"]) == 98) {
             $sql1 = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                         `STYLE`, `COLOR`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                         VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                        '{$OSTY}','{$OCLR}','{$OSZE}','-{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                        '{$OSTY}','{$OCLR}','{$OSZE}','-{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
 
             // 2?? Add to new size ($msize)
             $sql2 = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                         `STYLE`, `COLOR`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                         VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                        '{$OSTY}','{$OCLR}','{$msize}','{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                        '{$OSTY}','{$OCLR}','{$msize}','{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
 
             $res1 = $db->query($sql1);
             $res2 = $db->query($sql2);
@@ -3242,14 +3257,14 @@ if (($_POST["opid"]) == 99) {
             $sqlOld = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                         `STYLE`, `COLOR`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                         VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                        '{$OSTY}','{$OCLR}','{$OSZE}','-{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','ZA03','ZA03')";
+                        '{$OSTY}','{$OCLR}','{$OSZE}','-{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDATOLD}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
             $resOld = $db->query($sqlOld);
 
             // add to new hour
             $sqlNew = "INSERT INTO `tppk` (`BUDAT`, `LNNUM`, `SONUM`, `BUYER`,
                         `STYLE`, `COLOR`, `SIZEF`, `PDQTY`, `USRID`,`TYPEF`,`REFID`,`sysdt`,`ORDER_TYPE`,`REV_ORDER_TYPE`) 
                         VALUES ('{$BUDATOLD}','{$OFLR}','{$OSNO}','{$OBUY}',
-                        '{$OSTY}','{$OCLR}','{$OSZE}','{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','ZA03','ZA03')";
+                        '{$OSTY}','{$OCLR}','{$OSZE}','{$absQty}','{$OUID}','{$OTYP}','{$mtid}','{$SBUDDAT}','" . line_change_order_type('tppk', $OTYP) . "','" . line_change_order_type('tppk', $OTYP) . "')";
             $resNew = $db->query($sqlNew);
 
             if ($resOld && $resNew) {
@@ -3771,7 +3786,8 @@ if (($_POST["opid"]) == 40) {
             $sql = "INSERT INTO `tpfn` (
                 `BUDAT`, `LNNUM`, `SONUM`, `BUYER`, `STYLE`, `COLOR`, `SIZEF`, `TYPEF`, `PDQTY`, `REFID`, `USRID`, `SYSDT`, `ORDER_TYPE`, `REV_ORDER_TYPE`
             ) 
-            SELECT BUDAT,LNNUM,SONUM,BUYER,STYLE,COLOR,SIZEF,TYPEF,-PDQTY,'{$TID}','{$USR}',SYSDT,'ZA02','ZA02'
+            SELECT BUDAT,LNNUM,SONUM,BUYER,STYLE,COLOR,SIZEF,TYPEF,-PDQTY,'{$TID}','{$USR}',SYSDT,
+                   IF(UPPER(TRIM(TYPEF))='FIT','ZP02',''), IF(UPPER(TRIM(TYPEF))='FIT','ZP02','')
             FROM `tpfn` 
             WHERE TXNID = '{$TID}'";
 
@@ -3784,7 +3800,8 @@ if (($_POST["opid"]) == 40) {
                 )
                 SELECT 
                     '{$CDT}', LNNUM,SONUM,BUYER,STYLE,COLOR,SIZEF,TYPEF,PDQTY,'{$TID}','{$USR}',
-                    CONCAT('{$TCDT}', ' ', SUBSTRING_INDEX(SYSDT, ' ', -1)),'ZA02','ZA02'
+                    CONCAT('{$TCDT}', ' ', SUBSTRING_INDEX(SYSDT, ' ', -1)),
+                    IF(UPPER(TRIM(TYPEF))='FIT','ZP02',''), IF(UPPER(TRIM(TYPEF))='FIT','ZP02','')
                 FROM `tpfn` 
                 WHERE TXNID = '{$TID}'";
 
@@ -3804,7 +3821,8 @@ if (($_POST["opid"]) == 40) {
             $sql = "INSERT INTO `tppk` (
                     `BUDAT`, `LNNUM`, `SONUM`, `BUYER`, `STYLE`, `COLOR`, `SIZEF`, `TYPEF`, `PDQTY`, `REFID`, `USRID`, `SYSDT`, `ORDER_TYPE`, `REV_ORDER_TYPE`
                 ) 
-                SELECT BUDAT, LNNUM, SONUM, BUYER, STYLE, COLOR, SIZEF, TYPEF, -PDQTY, '{$TID}', '{$USR}', SYSDT, 'ZA03', 'ZA03'
+                SELECT BUDAT, LNNUM, SONUM, BUYER, STYLE, COLOR, SIZEF, TYPEF, -PDQTY, '{$TID}', '{$USR}', SYSDT,
+                       IF(UPPER(TRIM(TYPEF))='FIT','ZP03',''), IF(UPPER(TRIM(TYPEF))='FIT','ZP03','')
                 FROM `tppk` 
                 WHERE TXNID = '{$TID}'";
 
@@ -3817,7 +3835,8 @@ if (($_POST["opid"]) == 40) {
                     )
                     SELECT 
                         '{$CDT}', LNNUM, SONUM, BUYER, STYLE, COLOR, SIZEF, TYPEF, PDQTY, '{$TID}', '{$USR}',
-                        CONCAT('{$TCDT}', ' ', SUBSTRING_INDEX(SYSDT, ' ', -1)), 'ZA03', 'ZA03'
+                        CONCAT('{$TCDT}', ' ', SUBSTRING_INDEX(SYSDT, ' ', -1)),
+                        IF(UPPER(TRIM(TYPEF))='FIT','ZP03',''), IF(UPPER(TRIM(TYPEF))='FIT','ZP03','')
                     FROM `tppk` 
                     WHERE TXNID = '{$TID}'";
 

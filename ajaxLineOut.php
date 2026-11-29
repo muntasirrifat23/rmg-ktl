@@ -1272,7 +1272,7 @@ function saveTPFN($BUDAT, $LINENOLV, $SONOLV, $BUYER, $STYLE, $COLOR, $SIZE, $QT
         $p_pro_type_sql = "'" . mysqli_real_escape_string($db, $P_PRO_TYPE) . "'";
     }
 
-    $orderType = ($TYPE_esc === 'FIT') ? 'ZP02' : '';
+    $orderType = (strtoupper(trim($TYPE_esc)) === 'FIT') ? 'ZP02' : '';
 
     $sql = "INSERT INTO `tpfn` (
         `BUDAT`, `LNNUM`, `SONUM`, `BUYER`, 
@@ -1455,7 +1455,7 @@ function saveTPPK($BUDAT, $LINENOLV, $SONOLV, $BUYER, $STYLE, $COLOR, $SIZE, $QT
     }
     $lineno_store_esc = isset($lineno_store) && $lineno_store !== '' ? $lineno_store : $LINENO_esc;
 
-    $orderType = ($TYPE_esc === 'FIT') ? 'ZP03' : '';
+    $orderType = (strtoupper(trim($TYPE_esc)) === 'FIT') ? 'ZP03' : '';
 
     $sql = "INSERT INTO `tppk` (
         `BUDAT`, `LNNUM`, `LINENO`, `SONUM`, `BUYER`, 

@@ -413,7 +413,7 @@ if (isset($_POST["opid"]) && $_POST["opid"] == 10) {
     $P_PRO_TYPE = mysqli_real_escape_string($db, $P_PRO_TYPE);
     $UIDD = mysqli_real_escape_string($db, $_POST["usrid"] ?? '');
     $BUDAT = date('d-m-Y');
-    $ORDER_TYPE = 'ZP02';
+    $ORDER_TYPE = '';
     $REV_ORDER_TYPE = '';
     $REFID = '';
     if (!is_array($pVADJ)) {
@@ -483,7 +483,7 @@ if (isset($_POST["opid"]) && $_POST["opid"] == 11) {
     $P_PRO_TYPE = mysqli_real_escape_string($db, $P_PRO_TYPE);
     $UIDD = $_POST["usrid"] ?? '';
     $BUDAT = date('d-m-Y');
-    $ORDER_TYPE = 'ZP03';
+    $ORDER_TYPE = '';
     $REV_ORDER_TYPE = '';
     $REFID = '';
     $mnoArr = [];
