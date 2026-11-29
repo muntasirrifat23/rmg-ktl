@@ -110,6 +110,10 @@ if ($resAllowed) {
             const dhakaNow = getDhakaNowParts();
             const currentHour = dhakaNow.hour;
             const currentMinutes = dhakaNow.minute;
+            const processType = (document.getElementById('idpty').innerText || '').trim().toUpperCase();
+            const previousSlotCutoffMinutes = processType === 'SEWING'
+                ? 10
+                : (processType === 'FINISHING' || processType === 'PACKING' ? 30 : 40);
 
             const budatElement = document.getElementById('BUDAT');
             const displayedDateStr = budatElement.textContent.trim();
@@ -176,7 +180,7 @@ if ($resAllowed) {
                     return;
                 }
 
-                if (currentHour === 14 && currentMinutes < 40 && hourValue === 12) {
+                if (currentHour === 14 && currentMinutes < previousSlotCutoffMinutes && hourValue === 12) {
                     button.disabled = false;
                     button.style.backgroundColor = '';
                     return;
@@ -189,7 +193,7 @@ if ($resAllowed) {
                 }
 
                 if (hourValue === currentHour - 1) {
-                    button.disabled = currentMinutes >= 40;
+                    button.disabled = currentMinutes >= previousSlotCutoffMinutes;
                     button.style.backgroundColor = button.disabled ? 'red' : '';
                     return;
                 }
@@ -239,6 +243,7 @@ if ($resAllowed) {
                     document.getElementById('BUDAT').setAttribute('data-original', originalDate);
 
                     document.getElementById('CC').innerText = data['CNTRY'];
+                    setupTimeSlots();
                 }
             })
         }
